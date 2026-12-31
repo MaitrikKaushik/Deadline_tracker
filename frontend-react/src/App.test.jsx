@@ -24,6 +24,16 @@ const baseRoutes = (tasks) => ({
 });
 
 describe("App (V1 behaviour and cluster navigation)", () => {
+  test("landing page animates before opening the existing Google sign-in screen", async () => {
+    mockFetch({ "GET /api/auth/me": fail(401, "Not authenticated") });
+
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /show my deadlines/i }));
+    expect(screen.getByRole("status").textContent).toContain("PREPARING YOUR WORKSPACE");
+    expect(await screen.findByText("Sign in to manage your deadlines from anywhere.", {}, { timeout: 1500 })).toBeTruthy();
+  });
+
   test("V1 task view still works: welcome, task form, task list and count", async () => {
     mockFetch(baseRoutes([makeTask({ _id: "t1", title: "Finish DSA" })]));
 
@@ -232,5 +242,20 @@ describe("App (V1 behaviour and cluster navigation)", () => {
       await screen.findByText(/Sign in to manage your deadlines/)
     ).toBeTruthy();
     expect(screen.queryByText("Your Clusters")).toBeNull();
+  });
+});
+
+describe("public landing page entry", () => {
+  test("Show my deadlines opens the existing Google sign-in screen", async () => {
+    mockFetch({
+      "GET /api/auth/me": () => fail(401, { message: "Not authenticated" }),
+    });
+
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "DEADLINE TRACKER" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /show my deadlines/i }));
+    expect(await screen.findByText("Sign in to manage your deadlines from anywhere.")).toBeTruthy();
+    expect(document.getElementById("google-login-button")).toBeTruthy();
   });
 });

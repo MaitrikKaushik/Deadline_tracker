@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import Login from "./pages/Login";
+import LandingPage from "./pages/LandingPage";
 import Clusters from "./pages/Clusters";
 import CreateCluster from "./pages/CreateCluster";
 import ClusterDetails from "./pages/ClusterDetails";
@@ -29,8 +30,23 @@ const initialFormData = {
 function App() {
   const [user, setUser] = useState(null);
   const [showLoginForBroadcast, setShowLoginForBroadcast] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [isOpeningLogin, setIsOpeningLogin] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem("deadline-tracker-theme") === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
 
   const [tasks, setTasks] = useState([]);
+
+  const handleOpenLogin = () => {
+    if (isOpeningLogin) return;
+    setIsOpeningLogin(true);
+    window.setTimeout(() => setShowLogin(true), 480);
+  };
 
   const [formData, setFormData] = useState(initialFormData);
 
@@ -41,6 +57,15 @@ function App() {
   const [tasksLoading, setTasksLoading] = useState(false);
 
   const route = useHashRoute();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem("deadline-tracker-theme", theme);
+    } catch {
+      // Theme still works for the current session when storage is unavailable.
+    }
+  }, [theme]);
 
   const [notice, setNotice] = useState(null);
 
@@ -371,7 +396,15 @@ function App() {
   }
 
   if (!user) {
-    return <Login />;
+    if (showLogin) return <div className="auth-entry"><Login /></div>;
+    return (
+      <LandingPage
+        theme={theme}
+        onToggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+        onShowDeadlines={handleOpenLogin}
+        isTransitioning={isOpeningLogin}
+      />
+    );
   }
 
   return (

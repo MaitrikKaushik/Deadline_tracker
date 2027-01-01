@@ -14,6 +14,15 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // Optional name shown inside the application. When empty, the app uses
+    // the name supplied by the verified Google profile.
+    username: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 40,
+    },
+
     email: {
       type: String,
       required: true,

@@ -1,6 +1,8 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Jersey+15&family=Lato:wght@400;500;600;700;800;900&family=Metal+Mania&family=Roboto+Mono:wght@400;500;600;700&display=swap');
 
+/* =========================================================
+   1. Theme tokens
+========================================================= */
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
@@ -14,6 +16,9 @@
   --status-warning: #D97706;
   --status-danger: #DC2626;
   --status-success: #059669;
+  --cta-text: #FFFFFF;
+  --cta-shadow: rgba(79, 70, 229, .20);
+  --cta-shadow-hover: rgba(79, 70, 229, .28);
 
   --font-brand: 'Jersey 15', sans-serif;
   --font-signature: 'Metal Mania', cursive;
@@ -33,89 +38,87 @@
   --status-warning: #FBBF24;
   --status-danger: #F87171;
   --status-success: #34D399;
+  --cta-text: #07131A;
+  --cta-shadow: rgba(45, 212, 191, .16);
+  --cta-shadow-hover: rgba(45, 212, 191, .25);
 }
 
-* {
-  box-sizing: border-box;
-}
-
+/* =========================================================
+   2. Document base
+========================================================= */
+/* Kept from the original: the signed-in app currently inherits this font */
 body {
   margin: 0;
   font-family: var(--font-ui);
 }
 
+/* Replaces the App.css body colour only on the landing page */
+body:has(.landing-page) {
+  background: var(--bg-surface);
+}
+
+/* =========================================================
+   3. Page and shell
+========================================================= */
+.landing-page,
+.landing-page *,
+.landing-page *::before,
+.landing-page *::after {
+  box-sizing: border-box;
+}
+
 .landing-page {
-  min-height: 100vh;
-  min-height: 100svh;
-  width: 100%;
-  padding: 0;
-  display: grid;
-  place-items: center;
   position: relative;
-  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   color: var(--text-primary);
-  background: var(--bg-canvas);
-  transition: background .25s ease, color .25s ease;
-}
-
-.landing-page::before,
-.landing-page::after {
-  content: "";
-  position: absolute;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: .13;
-  pointer-events: none;
-  background: var(--accent-primary);
-}
-
-.landing-page::before {
-  top: -210px;
-  left: -130px;
-}
-
-.landing-page::after {
-  right: -190px;
-  bottom: -220px;
+  background: var(--bg-surface);
+  transition: background-color .25s ease, color .25s ease;
 }
 
 .landing-shell {
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
-  position: relative;
-  z-index: 1;
-  padding: clamp(44px, 6vh, 82px) clamp(24px, 5.5vw, 104px);
-  border: 0;
-  border-radius: 0;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
   align-items: center;
-  gap: clamp(24px, 4vh, 48px);
-  background: var(--bg-surface);
-  box-shadow: 0 24px 80px rgba(15, 23, 42, .08);
+  justify-content: space-evenly;
+  gap: clamp(24px, 3.5vh, 44px);
+  width: 100%;
+  padding: clamp(72px, 9vh, 88px) clamp(24px, 5.5vw, 104px) clamp(24px, 4vh, 56px);
   text-align: center;
 }
 
+/* =========================================================
+   4. Theme toggle
+========================================================= */
 .landing-theme-toggle {
   position: absolute;
   z-index: 2;
-  top: 22px;
-  right: 24px;
+  top: 16px;
+  right: clamp(12px, 2vw, 24px);
+  min-height: 40px;
+  padding: 8px 14px;
   border: 1px solid var(--border-default);
   border-radius: 999px;
-  padding: 9px 14px;
   background: var(--bg-surface);
   color: var(--text-primary);
   font: 700 13px var(--font-ui);
+  white-space: nowrap;
   cursor: pointer;
 }
 
+/* =========================================================
+   5. Heading
+========================================================= */
+.landing-heading {
+  width: 100%;
+}
+
 .landing-kicker {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--accent-primary);
   font-size: 11px;
   font-weight: 900;
@@ -124,47 +127,53 @@ body {
 
 .landing-wordmark {
   margin: 0;
-  font: 400 clamp(64px, 10vw, 144px)/.95 var(--font-brand);
+  font: 400 clamp(64px, min(10vw, 15vh), 144px)/.95 var(--font-brand);
   letter-spacing: .025em;
   white-space: nowrap;
 }
 
 .landing-motto {
-  margin: 15px 0 0;
+  margin: 10px 0 0;
   color: var(--text-muted);
   font-size: clamp(14px, 2vw, 17px);
 }
 
+.campaign-display {
+  font-family: var(--font-signature);
+}
+
+/* =========================================================
+   6. Clock
+========================================================= */
 .time-section {
   width: 100%;
-  margin-top: 0;
 }
 
 .landing-section-title {
   margin: 0;
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 900;
   letter-spacing: .19em;
-  color: var(--text-muted);
 }
 
 .clock-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: clamp(12px, 1.4vw, 24px);
-  margin-top: clamp(24px, 4vh, 42px);
+  margin-top: clamp(16px, 3vh, 36px);
 }
 
 .clock-tile {
+  display: grid;
+  align-content: center;
+  gap: 8px;
   min-width: 0;
-  min-height: clamp(136px, 18vh, 204px);
-  padding: clamp(22px, 3.5vh, 42px) 10px;
+  min-height: clamp(124px, 17vh, 204px);
+  padding: 20px 8px;
   border: 1px solid var(--border-default);
   border-radius: 16px;
   background: var(--bg-canvas);
-  display: grid;
-  gap: 8px;
-  align-content: center;
 }
 
 .clock-value {
@@ -182,17 +191,18 @@ body {
 }
 
 .full-date {
-  margin: 15px 0 0;
+  margin: 12px 0 0;
   color: var(--text-muted);
   font-size: 13px;
 }
 
+/* =========================================================
+   7. Year progress
+========================================================= */
 .year-section {
   width: 100%;
   max-width: 900px;
-  margin: 0 auto;
   text-align: left;
-  align-self: center;
 }
 
 .year-progress-heading {
@@ -210,11 +220,11 @@ body {
 
 .year-progress-track {
   height: 14px;
+  margin-top: 12px;
   overflow: hidden;
-  margin-top: 14px;
+  border: 1px solid var(--border-default);
   border-radius: 99px;
   background: var(--accent-soft);
-  border: 1px solid var(--border-default);
 }
 
 .year-progress-fill {
@@ -226,63 +236,41 @@ body {
 }
 
 .year-caption {
-  margin: 9px 0 0;
+  margin: 8px 0 0;
   color: var(--text-muted);
   font-size: 12px;
 }
 
-/* Primary landing-page button */
+/* =========================================================
+   8. Call to action and footer
+========================================================= */
 .landing-cta {
-  appearance: none;
   -webkit-appearance: none;
+  appearance: none;
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   gap: 22px;
-
-  width: 300px;
-  max-width: 100%;
-  min-width: 0;
-
-  align-self: center;
+  width: min(300px, 100%);
   margin: 0;
-  padding: 19px 26px;
-
-  border: none;
-  outline: none;
+  padding: 17px 26px;
+  border: 0;
   border-radius: 14px;
-
-  color: #FFFFFF;
   background: var(--accent-primary);
-
+  color: var(--cta-text);
+  box-shadow: 0 8px 24px var(--cta-shadow);
   font: 800 15px var(--font-ui);
   letter-spacing: .09em;
   text-align: center;
   text-decoration: none;
-
   cursor: pointer;
-
-  box-shadow: 0 8px 24px rgba(79, 70, 229, .20);
-
-  transition:
-    transform .2s ease,
-    box-shadow .2s ease,
-    background .2s ease;
-}
-
-:root[data-theme="dark"] .landing-cta {
-  color: #07131A;
-  background: #2DD4BF;
-  box-shadow: 0 8px 24px rgba(45, 212, 191, .16);
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
 }
 
 .landing-cta:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 28px rgba(79, 70, 229, .28);
-}
-
-:root[data-theme="dark"] .landing-cta:hover {
-  box-shadow: 0 12px 28px rgba(45, 212, 191, .25);
+  box-shadow: 0 12px 28px var(--cta-shadow-hover);
 }
 
 .landing-cta:active {
@@ -296,19 +284,17 @@ body {
 }
 
 .landing-footer {
-  margin: 14px 0 0;
+  margin: 0;
   color: var(--text-muted);
   font-size: 11px;
   letter-spacing: .04em;
 }
 
-.campaign-display {
-  font-family: var(--font-signature);
-}
-
-/* Landing page to authentication transition */
+/* =========================================================
+   9. Authentication transition
+========================================================= */
 .landing-page.is-leaving .landing-shell {
-  animation: landing-exit 480ms cubic-bezier(.2,.75,.25,1) both;
+  animation: landing-exit 480ms cubic-bezier(.2, .75, .25, 1) both;
 }
 
 .landing-page.is-leaving .landing-theme-toggle {
@@ -322,9 +308,13 @@ body {
   z-index: 10;
   display: grid;
   place-items: center;
+  padding: 20px;
   color: var(--text-primary);
+  background: var(--bg-canvas);
   background: color-mix(in srgb, var(--bg-canvas) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
+  text-align: center;
   animation: auth-overlay-in 260ms ease both;
 }
 
@@ -347,7 +337,8 @@ body {
 
 .auth-entry {
   min-height: 100vh;
-  animation: auth-entry-in 480ms cubic-bezier(.2,.75,.25,1) both;
+  min-height: 100dvh;
+  animation: auth-entry-in 480ms cubic-bezier(.2, .75, .25, 1) both;
 }
 
 @keyframes landing-exit {
@@ -378,15 +369,18 @@ body {
   }
 }
 
-@media (max-width: 680px) {
+/* =========================================================
+   10. Tablet and mobile
+========================================================= */
+@media (max-width: 900px) {
   .landing-shell {
-    padding: 76px 20px 38px;
-    gap: 30px;
+    gap: 28px;
+    padding: 76px 20px 32px;
   }
 
   .landing-wordmark {
+    font-size: clamp(48px, 14vw, 96px);
     white-space: normal;
-    font-size: clamp(52px, 13vw, 82px);
   }
 
   .clock-grid {
@@ -395,54 +389,104 @@ body {
   }
 
   .clock-tile {
-    min-height: 112px;
-    padding: 16px 5px 13px;
+    min-height: 104px;
+    padding: 14px 4px;
   }
 
   .clock-value {
-    font-size: clamp(20px, 6vw, 29px);
-  }
-
-  .year-progress-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .landing-theme-toggle {
-    top: 16px;
-    right: 16px;
-  }
-
-  .landing-cta {
-    width: min(300px, 100%);
+    font-size: clamp(18px, 6vw, 40px);
   }
 }
 
-@media (max-height: 760px) and (min-width: 681px) {
+@media (max-width: 680px) {
+  .year-progress-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* =========================================================
+   11. Very narrow screens
+========================================================= */
+@media (max-width: 360px) {
   .landing-shell {
-    justify-content: center;
-    gap: clamp(18px, 3vh, 28px);
-    padding-top: 34px;
-    padding-bottom: 34px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .landing-kicker,
+  .landing-section-title {
+    letter-spacing: .12em;
+  }
+
+  .clock-grid {
+    gap: 6px;
   }
 
   .clock-tile {
-    min-height: 120px;
-    padding-top: 20px;
-    padding-bottom: 18px;
+    min-height: 88px;
+    border-radius: 12px;
   }
 
-  .landing-wordmark {
-    font-size: clamp(58px, 8vw, 112px);
+  .clock-label {
+    letter-spacing: .06em;
+  }
+
+  .landing-cta {
+    gap: 12px;
+    padding-right: 14px;
+    padding-left: 14px;
+    font-size: 13px;
+    letter-spacing: .06em;
   }
 }
 
+/* =========================================================
+   12. Short desktop and laptop viewports
+========================================================= */
+@media (min-width: 901px) and (max-height: 800px) {
+  .landing-shell {
+    gap: 14px;
+    padding-top: 68px;
+    padding-bottom: 20px;
+  }
+
+  .landing-wordmark {
+    font-size: clamp(56px, min(9vw, 13vh), 104px);
+  }
+
+  .clock-grid {
+    margin-top: 14px;
+  }
+
+  .clock-tile {
+    min-height: 0;
+    gap: 4px;
+    padding: 14px 8px;
+  }
+
+  .clock-value {
+    font-size: clamp(28px, 5.5vh, 44px);
+  }
+
+  .full-date {
+    margin-top: 8px;
+  }
+
+  .landing-cta {
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
+}
+
+/* =========================================================
+   13. Reduced motion (landing and transition only)
+========================================================= */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
+  .landing-page,
+  .landing-page *,
+  .auth-entry {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
   }

@@ -68,7 +68,7 @@ export default function LandingPage({ onShowDeadlines, theme, onToggleTheme, isT
         <section className="year-section" aria-label="Year remaining">
           <div className="year-progress-heading">
             <h2 className="landing-section-title">YEAR REMAINING</h2>
-            <strong className="year-percentage">{remaining.toFixed(6)}%</strong>
+            <strong className="year-percentage">{remaining.toFixed(2)}%</strong>
           </div>
           <div
             className="year-progress-track"

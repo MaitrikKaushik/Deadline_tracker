@@ -10,6 +10,10 @@ const googleClient = new OAuth2Client(
 exports.googleLogin = async (req, res) => {
   try {
     const { credential } = req.body;
+    const username =
+      typeof req.body.username === "string"
+        ? req.body.username.trim()
+        : "";
 
     if (!credential) {
       return res.status(400).json({
@@ -17,7 +21,13 @@ exports.googleLogin = async (req, res) => {
       });
     }
 
-    // Verify the ID token received from Google
+    if (username.length > 40) {
+      return res.status(400).json({
+        message: "Preferred name must be 40 characters or fewer",
+      });
+    }
+
+    // Verify the ID token received from Google.
     const ticket = await googleClient.verifyIdToken({
       idToken: credential,
       audience: process.env.GOOGLE_CLIENT_ID,
@@ -33,30 +43,24 @@ exports.googleLogin = async (req, res) => {
       email_verified,
     } = payload;
 
-    // Make sure Google has verified the email
     if (!email || !email_verified) {
       return res.status(401).json({
         message: "Google email could not be verified",
       });
     }
 
-    // Find existing user by Google ID
     let user = await User.findOne({ googleId });
 
     if (!user) {
-      // Check if the email already belongs to a user
       user = await User.findOne({ email });
 
       if (user) {
-        // Link Google account to existing user
+        // Link the Google account to the existing user.
         user.googleId = googleId;
         user.name = name;
         user.picture = picture || "";
-
-        await user.save();
       } else {
-        // Create new user
-        user = await User.create({
+        user = new User({
           googleId,
           name,
           email,
@@ -65,7 +69,10 @@ exports.googleLogin = async (req, res) => {
       }
     }
 
-    // Create our application's JWT
+    // An empty preferred name deliberately falls back to Google's profile name.
+    user.username = username;
+    await user.save();
+
     const token = jwt.sign(
       {
         userId: user._id,
@@ -76,26 +83,22 @@ exports.googleLogin = async (req, res) => {
       }
     );
 
-    // Store JWT in HTTP-only cookie
     res.cookie("token", token, {
       httpOnly: true,
-
       secure: process.env.NODE_ENV === "production",
-
       sameSite:
         process.env.NODE_ENV === "production"
           ? "none"
           : "lax",
-
       maxAge: 30 * 24 * 60 * 60 * 1000,
     });
 
     res.json({
       message: "Google login successful",
-
       user: {
         id: user._id,
-        name: user.name,
+        name: user.username || user.name,
+        username: user.username || "",
         email: user.email,
         picture: user.picture,
       },
@@ -118,12 +121,13 @@ exports.logout = (req, res) => {
 };
 
 exports.getMe = async (req, res) => {
-    res.json({
-      user: {
-        id: req.user._id,
-        name: req.user.name,
-        email: req.user.email,
-        picture: req.user.picture,
-      },
-    });
-  };
+  res.json({
+    user: {
+      id: req.user._id,
+      name: req.user.username || req.user.name,
+      username: req.user.username || "",
+      email: req.user.email,
+      picture: req.user.picture,
+    },
+  });
+};
